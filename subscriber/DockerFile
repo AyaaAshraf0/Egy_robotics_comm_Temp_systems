@@ -1,0 +1,17 @@
+# this is the image of ROS2 that is pulled (downloaded an included in the local image)
+FROM ros:humble
+
+# here we specify the work directory inside of our container, everything will be placed inside
+WORKDIR /ws
+
+RUN apt update && apt install -y \
+    python3-colcon-common-extensions && rm -rf /var/lib/apt/lists/*
+
+COPY src/subscriber /ws/src/subscriber
+COPY src/custom_msgs /ws/src/custom_msgs/
+
+WORKDIR /ws
+RUN . /opt/ros/humble/setup.sh && colcon build
+
+
+ENTRYPOINT [ "/bin/bash", "-c", "source /opt/ros/humble/setup.bash && source /ws/install/setup.bash && exec \"$@\"", "--" ]
